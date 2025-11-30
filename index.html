@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Meal Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .profile-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .profile-btn:active {
+            transform: scale(0.95);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .profile-btn::after {
+            content: 'Setup Profile';
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            color: #667eea;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .profile-btn:hover::after {
+            opacity: 1;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .date-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .date-btn:active {
+            transform: scale(0.95);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .current-date {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .stats {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .calorie-goal {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .calorie-goal-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .calorie-goal-label {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .calorie-goal-subtitle {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .calorie-goal input {
+            width: 100px;
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            transition: all 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .progress-fill.warning {
+            background: linear-gradient(90deg, #FFC107, #FFD54F);
+        }
+
+        .progress-fill.danger {
+            background: linear-gradient(90deg, #f44336, #ef5350);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .meals-section {
+            padding: 20px;
+        }
+
+        .meal-category {
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .meal-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meal-header h3 {
+            font-size: 18px;
+            color: #333;
+            margin: 0;
+        }
+
+        .meal-target {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 600;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .meal-progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .meal-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: all 0.5s ease;
+        }
+
+        .meal-progress-fill.over {
+            background: linear-gradient(90deg, #f44336, #ef5350);
+        }
+
+        .meal-progress-fill.near {
+            background: linear-gradient(90deg, #FFC107, #FFD54F);
+        }
+
+        .meal-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .meal-stat-consumed {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-btn:active {
+            transform: scale(0.95);
+        }
+
+        .meal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .meal-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .meal-info {
+            flex: 1;
+        }
+
+        .meal-name {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .meal-calories {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .meal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-btn, .delete-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .edit-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .edit-btn:active, .delete-btn:active {
+            transform: scale(0.95);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 25px;
+            border-radius: 20px;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .quick-suggestions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .suggestion-btn {
+            padding: 10px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .suggestion-btn:active {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .advice-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .advice-header {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .advice-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .advice-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .advice-card.warning {
+            border-left-color: #FFC107;
+        }
+
+        .advice-card.success {
+            border-left-color: #4CAF50;
+        }
+
+        .advice-card.info {
+            border-left-color: #2196F3;
+        }
+
+        .advice-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .advice-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .profile-modal-content {
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .profile-section {
+            margin-bottom: 20px;
+        }
+
+        .profile-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 8px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .recommended-calories {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .recommended-calories h4 {
+            margin-bottom: 5px;
+        }
+
+        .recommended-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .recommended-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .tomorrow-plan {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tomorrow-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .tomorrow-recommendation {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .meal-suggestion {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .meal-suggestion-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .meal-suggestion-label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .meal-suggestion-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .daily-tip {
+            margin-top: 12px;
+            padding: 10px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 8px;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        .weekly-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .weekly-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .weekly-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .weekly-stat-card {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .weekly-stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .weekly-stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .nutrition-insights {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .insights-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .insight-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .insight-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .insight-content {
+            flex: 1;
+        }
+
+        .insight-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 3px;
+            color: #333;
+        }
+
+        .insight-text {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px;
+        }
+
+        .quick-action-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .quick-action-btn:active {
+            transform: scale(0.98);
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Meal Planner</h1>
+            <button class="profile-btn" onclick="openProfileModal()">⚙️</button>
+            <div class="date-selector">
+                <button class="date-btn" onclick="changeDate(-1)">←</button>
+                <span class="current-date" id="currentDate"></span>
+                <button class="date-btn" onclick="changeDate(1)">→</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="calorie-goal">
+                <div class="calorie-goal-info">
+                    <span class="calorie-goal-label">Daily Goal:</span>
+                    <span class="calorie-goal-subtitle" id="goalSubtitle">Tap ⚙️ to customize</span>
+                </div>
+                <input type="number" id="calorieGoal" value="2000" onchange="updateStats()" readonly style="cursor: pointer;" onclick="openProfileModal()">
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill">0%</div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="consumedCal">0</div>
+                    <div class="stat-label">Consumed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="remainingCal">2000</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="percentageCal">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="meals-section">
+            <div class="meal-category">
+                <div class="meal-header">
+                    <div class="meal-header-left">
+                        <h3>🌅 Breakfast</h3>
+                        <span class="meal-target" id="breakfast-target">0 cal target</span>
+                    </div>
+                    <button class="add-btn" onclick="openModal('breakfast')">+</button>
+                </div>
+                <div class="meal-progress-bar">
+                    <div class="meal-progress-fill" id="breakfast-progress"></div>
+                </div>
+                <div class="meal-stats">
+                    <span class="meal-stat-consumed" id="breakfast-consumed">0 cal consumed</span>
+                    <span id="breakfast-remaining">0 cal remaining</span>
+                </div>
+                <div class="meal-list" id="breakfast-list">
+                    <div class="empty-state">No meals added</div>
+                </div>
+            </div>
+
+            <div class="meal-category">
+                <div class="meal-header">
+                    <div class="meal-header-left">
+                        <h3>🌞 Lunch</h3>
+                        <span class="meal-target" id="lunch-target">0 cal target</span>
+                    </div>
+                    <button class="add-btn" onclick="openModal('lunch')">+</button>
+                </div>
+                <div class="meal-progress-bar">
+                    <div class="meal-progress-fill" id="lunch-progress"></div>
+                </div>
+                <div class="meal-stats">
+                    <span class="meal-stat-consumed" id="lunch-consumed">0 cal consumed</span>
+                    <span id="lunch-remaining">0 cal remaining</span>
+                </div>
+                <div class="meal-list" id="lunch-list">
+                    <div class="empty-state">No meals added</div>
+                </div>
+            </div>
+
+            <div class="meal-category">
+                <div class="meal-header">
+                    <div class="meal-header-left">
+                        <h3>🌙 Dinner</h3>
+                        <span class="meal-target" id="dinner-target">0 cal target</span>
+                    </div>
+                    <button class="add-btn" onclick="openModal('dinner')">+</button>
+                </div>
+                <div class="meal-progress-bar">
+                    <div class="meal-progress-fill" id="dinner-progress"></div>
+                </div>
+                <div class="meal-stats">
+                    <span class="meal-stat-consumed" id="dinner-consumed">0 cal consumed</span>
+                    <span id="dinner-remaining">0 cal remaining</span>
+                </div>
+                <div class="meal-list" id="dinner-list">
+                    <div class="empty-state">No meals added</div>
+                </div>
+            </div>
+
+            <div class="meal-category">
+                <div class="meal-header">
+                    <div class="meal-header-left">
+                        <h3>🍪 Snacks</h3>
+                        <span class="meal-target" id="snacks-target">0 cal target</span>
+                    </div>
+                    <button class="add-btn" onclick="openModal('snacks')">+</button>
+                </div>
+                <div class="meal-progress-bar">
+                    <div class="meal-progress-fill" id="snacks-progress"></div>
+                </div>
+                <div class="meal-stats">
+                    <span class="meal-stat-consumed" id="snacks-consumed">0 cal consumed</span>
+                    <span id="snacks-remaining">0 cal remaining</span>
+                </div>
+                <div class="meal-list" id="snacks-list">
+                    <div class="empty-state">No meals added</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="quick-action-btn" onclick="openProfileModal()">
+                ⚙️ Setup Profile
+            </button>
+            <button class="quick-action-btn" onclick="copyYesterdayMeals()">
+                📋 Copy Yesterday
+            </button>
+        </div>
+
+        <div class="advice-section">
+            <h3 class="advice-header">💡 Today's Advice</h3>
+            <div class="advice-cards" id="adviceCards"></div>
+            
+            <div class="tomorrow-plan" id="tomorrowPlan" style="display: none;">
+                <div class="tomorrow-header">
+                    🌟 Tomorrow's Meal Plan
+                </div>
+                <div class="tomorrow-recommendation" id="tomorrowRecommendation"></div>
+                <div class="daily-tip" id="dailyTip"></div>
+            </div>
+
+            <div class="weekly-summary" id="weeklySummary">
+                <div class="weekly-header">
+                    📊 This Week's Progress
+                </div>
+                <div class="weekly-stats" id="weeklyStats"></div>
+            </div>
+
+            <div class="nutrition-insights">
+                <div class="insights-header">
+                    🎯 Nutrition Insights
+                </div>
+                <div id="nutritionInsights"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="mealModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Add Meal</h2>
+            <div class="form-group">
+                <label>Meal Name</label>
+                <input type="text" id="mealName" placeholder="e.g., Scrambled Eggs">
+            </div>
+            <div class="form-group">
+                <label>Calories</label>
+                <input type="number" id="mealCalories" placeholder="e.g., 250">
+            </div>
+            <div class="form-group">
+                <label>Quick Suggestions</label>
+                <div class="quick-suggestions">
+                    <button class="suggestion-btn" onclick="setSuggestion('Oatmeal', 150)">Oatmeal (150)</button>
+                    <button class="suggestion-btn" onclick="setSuggestion('Banana', 105)">Banana (105)</button>
+                    <button class="suggestion-btn" onclick="setSuggestion('Chicken Salad', 350)">Salad (350)</button>
+                    <button class="suggestion-btn" onclick="setSuggestion('Apple', 95)">Apple (95)</button>
+                    <button class="suggestion-btn" onclick="setSuggestion('Rice Bowl', 400)">Rice Bowl (400)</button>
+                    <button class="suggestion-btn" onclick="setSuggestion('Yogurt', 120)">Yogurt (120)</button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveMeal()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="profileModal">
+        <div class="modal-content profile-modal-content">
+            <h2>⚙️ Your Profile</h2>
+            
+            <div class="profile-section">
+                <h3>Personal Information</h3>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="userName" placeholder="Enter your name">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="userAge" placeholder="Years" min="10" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="userGender">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h3>Body Measurements</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Weight (kg)</label>
+                        <input type="number" id="userWeight" placeholder="e.g., 70" min="20" max="300" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Height (cm)</label>
+                        <input type="number" id="userHeight" placeholder="e.g., 170" min="100" max="250">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Activity Level</label>
+                    <select id="activityLevel">
+                        <option value="1.2">Sedentary (little or no exercise)</option>
+                        <option value="1.375">Lightly active (1-3 days/week)</option>
+                        <option value="1.55" selected>Moderately active (3-5 days/week)</option>
+                        <option value="1.725">Very active (6-7 days/week)</option>
+                        <option value="1.9">Extra active (athlete/physical job)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h3>Goal</h3>
+                <div class="form-group">
+                    <label>What's your goal?</label>
+                    <select id="userGoal">
+                        <option value="-500">Lose weight (0.5 kg/week)</option>
+                        <option value="-250">Lose weight slowly (0.25 kg/week)</option>
+                        <option value="0" selected>Maintain weight</option>
+                        <option value="250">Gain weight slowly (0.25 kg/week)</option>
+                        <option value="500">Gain weight (0.5 kg/week)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="recommended-calories" id="recommendedSection" style="display: none;">
+                <h4>Recommended Daily Calories</h4>
+                <div class="recommended-value" id="recommendedCalories">2000</div>
+                <div class="recommended-subtitle" id="recommendedText">Based on your profile</div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeProfileModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        let currentCategory = '';
+        let editingMealId = null;
+        let meals = {};
+        let userProfile = {};
+
+        function initApp() {
+            loadData();
+            updateDateDisplay();
+            updateStats();
+            renderMeals();
+            updateAdvice();
+            updateGoalSubtitle();
+            updateWeeklySummary();
+            updateNutritionInsights();
+        }
+
+        function loadData() {
+            const savedGoal = localStorage.getItem('calorieGoal');
+            const savedMeals = localStorage.getItem('meals');
+            const savedProfile = localStorage.getItem('userProfile');
+            
+            if (savedGoal) {
+                document.getElementById('calorieGoal').value = savedGoal;
+            }
+            
+            if (savedMeals) {
+                meals = JSON.parse(savedMeals);
+            }
+
+            if (savedProfile) {
+                userProfile = JSON.parse(savedProfile);
+                loadProfileToForm();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('calorieGoal', document.getElementById('calorieGoal').value);
+            localStorage.setItem('meals', JSON.stringify(meals));
+            localStorage.setItem('userProfile', JSON.stringify(userProfile));
+        }
+
+        function getDateKey() {
+            return currentDate.toISOString().split('T')[0];
+        }
+
+        function updateDateDisplay() {
+            const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+            document.getElementById('currentDate').textContent = currentDate.toLocaleDateString('en-US', options);
+        }
+
+        function changeDate(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            updateDateDisplay();
+            renderMeals();
+            updateStats();
+            updateAdvice();
+        }
+
+        function openModal(category) {
+            currentCategory = category;
+            editingMealId = null;
+            document.getElementById('modalTitle').textContent = `Add ${category.charAt(0).toUpperCase() + category.slice(1)} Meal`;
+            document.getElementById('mealName').value = '';
+            document.getElementById('mealCalories').value = '';
+            document.getElementById('mealModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('mealModal').style.display = 'none';
+        }
+
+        function openProfileModal() {
+            document.getElementById('profileModal').style.display = 'block';
+            calculateRecommendedCalories();
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+
+        function loadProfileToForm() {
+            if (userProfile.name) document.getElementById('userName').value = userProfile.name;
+            if (userProfile.age) document.getElementById('userAge').value = userProfile.age;
+            if (userProfile.gender) document.getElementById('userGender').value = userProfile.gender;
+            if (userProfile.weight) document.getElementById('userWeight').value = userProfile.weight;
+            if (userProfile.height) document.getElementById('userHeight').value = userProfile.height;
+            if (userProfile.activityLevel) document.getElementById('activityLevel').value = userProfile.activityLevel;
+            if (userProfile.goal) document.getElementById('userGoal').value = userProfile.goal;
+        }
+
+        function calculateRecommendedCalories() {
+            const age = parseInt(document.getElementById('userAge').value);
+            const gender = document.getElementById('userGender').value;
+            const weight = parseFloat(document.getElementById('userWeight').value);
+            const height = parseFloat(document.getElementById('userHeight').value);
+            const activityLevel = parseFloat(document.getElementById('activityLevel').value);
+            const goal = parseInt(document.getElementById('userGoal').value);
+
+            if (!age || !weight || !height) {
+                document.getElementById('recommendedSection').style.display = 'none';
+                return;
+            }
+
+            // Mifflin-St Jeor Equation
+            let bmr;
+            if (gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            // Calculate TDEE (Total Daily Energy Expenditure)
+            const tdee = Math.round(bmr * activityLevel);
+            
+            // Apply goal adjustment
+            const recommendedCalories = tdee + goal;
+
+            document.getElementById('recommendedCalories').textContent = recommendedCalories;
+            document.getElementById('recommendedSection').style.display = 'block';
+
+            let goalText = '';
+            if (goal < 0) goalText = 'for weight loss';
+            else if (goal > 0) goalText = 'for weight gain';
+            else goalText = 'to maintain weight';
+
+            document.getElementById('recommendedText').textContent = `${goalText} • BMR: ${Math.round(bmr)} • TDEE: ${tdee}`;
+        }
+
+        function saveProfile() {
+            userProfile = {
+                name: document.getElementById('userName').value,
+                age: parseInt(document.getElementById('userAge').value),
+                gender: document.getElementById('userGender').value,
+                weight: parseFloat(document.getElementById('userWeight').value),
+                height: parseFloat(document.getElementById('userHeight').value),
+                activityLevel: parseFloat(document.getElementById('activityLevel').value),
+                goal: parseInt(document.getElementById('userGoal').value)
+            };
+
+            // Calculate and set recommended calories
+            const age = userProfile.age;
+            const gender = userProfile.gender;
+            const weight = userProfile.weight;
+            const height = userProfile.height;
+            const activityLevel = userProfile.activityLevel;
+            const goal = userProfile.goal;
+
+            if (age && weight && height) {
+                let bmr;
+                if (gender === 'male') {
+                    bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+                } else {
+                    bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+                }
+                const tdee = Math.round(bmr * activityLevel);
+                const recommendedCalories = tdee + goal;
+                
+                document.getElementById('calorieGoal').value = recommendedCalories;
+            }
+
+            saveData();
+            updateGoalSubtitle();
+            updateStats();
+            updateAdvice();
+            closeProfileModal();
+        }
+
+        function generateTomorrowPlan() {
+            if (!userProfile.weight || !userProfile.height || !userProfile.age) {
+                document.getElementById('tomorrowPlan').style.display = 'none';
+                return;
+            }
+
+            const goal = parseInt(document.getElementById('calorieGoal').value) || 2000;
+            
+            // Calculate meal distribution based on best practices
+            // Breakfast: 25-30%, Lunch: 30-35%, Dinner: 25-30%, Snacks: 10-15%
+            const breakfastCal = Math.round(goal * 0.27);
+            const lunchCal = Math.round(goal * 0.33);
+            const dinnerCal = Math.round(goal * 0.27);
+            const snacksCal = goal - (breakfastCal + lunchCal + dinnerCal);
+
+            const tomorrowContainer = document.getElementById('tomorrowRecommendation');
+            tomorrowContainer.innerHTML = `
+                <div class="meal-suggestion">
+                    <div class="meal-suggestion-icon">🌅</div>
+                    <div class="meal-suggestion-label">Breakfast</div>
+                    <div class="meal-suggestion-value">${breakfastCal}</div>
+                </div>
+                <div class="meal-suggestion">
+                    <div class="meal-suggestion-icon">🌞</div>
+                    <div class="meal-suggestion-label">Lunch</div>
+                    <div class="meal-suggestion-value">${lunchCal}</div>
+                </div>
+                <div class="meal-suggestion">
+                    <div class="meal-suggestion-icon">🌙</div>
+                    <div class="meal-suggestion-label">Dinner</div>
+                    <div class="meal-suggestion-value">${dinnerCal}</div>
+                </div>
+                <div class="meal-suggestion">
+                    <div class="meal-suggestion-icon">🍪</div>
+                    <div class="meal-suggestion-label">Snacks</div>
+                    <div class="meal-suggestion-value">${snacksCal}</div>
+                </div>
+            `;
+
+            // Generate personalized tip based on user's goal
+            let tip = '';
+            const goalValue = userProfile.goal || 0;
+            
+            if (goalValue < 0) {
+                // Weight loss tips
+                const tips = [
+                    `For weight loss, focus on protein-rich foods (${Math.round(breakfastCal * 0.3)}cal protein for breakfast). Try eggs, Greek yogurt, or lean meats.`,
+                    `Stay in a calorie deficit by eating filling, low-calorie foods like vegetables, lean proteins, and whole grains.`,
+                    `Drink water before meals and include fiber-rich foods to help you feel full longer while losing weight.`,
+                    `For sustainable weight loss, aim for gradual changes. Your current plan helps you lose weight safely at about 0.5kg per week.`
+                ];
+                tip = tips[Math.floor(Math.random() * tips.length)];
+            } else if (goalValue > 0) {
+                // Weight gain tips
+                const tips = [
+                    `For healthy weight gain, focus on nutrient-dense foods. Add nuts, avocados, and whole grains to increase calories.`,
+                    `Eat more frequently - aim for 5-6 smaller meals throughout the day to reach your ${goal} calorie target.`,
+                    `Include healthy fats and proteins with each meal. Try adding olive oil, nut butters, or cheese to boost calories.`,
+                    `Your breakfast should be substantial (${breakfastCal}cal). Try oatmeal with nuts, whole milk, and banana.`
+                ];
+                tip = tips[Math.floor(Math.random() * tips.length)];
+            } else {
+                // Maintenance tips
+                const tips = [
+                    `To maintain your weight, distribute calories evenly: ${breakfastCal} breakfast, ${lunchCal} lunch, ${dinnerCal} dinner.`,
+                    `Balance your macros: 45-65% carbs, 20-35% fats, 10-35% protein for optimal nutrition and energy.`,
+                    `Consistency is key! Stick to regular meal times and your ${goal} calorie goal for best results.`,
+                    `Focus on whole foods: vegetables, fruits, lean proteins, whole grains, and healthy fats for balanced nutrition.`
+                ];
+                tip = tips[Math.floor(Math.random() * tips.length)];
+            }
+
+            // Add BMI insight
+            const heightM = userProfile.height / 100;
+            const bmi = (userProfile.weight / (heightM * heightM)).toFixed(1);
+            let bmiCategory = '';
+            if (bmi < 18.5) bmiCategory = 'underweight';
+            else if (bmi < 25) bmiCategory = 'normal weight';
+            else if (bmi < 30) bmiCategory = 'overweight';
+            else bmiCategory = 'obese';
+
+            tip += ` Your BMI is ${bmi} (${bmiCategory}), which helps inform your personalized plan.`;
+
+            document.getElementById('dailyTip').textContent = tip;
+            document.getElementById('tomorrowPlan').style.display = 'block';
+        }
+
+        function updateGoalSubtitle() {
+            const subtitle = document.getElementById('goalSubtitle');
+            if (userProfile.name) {
+                subtitle.textContent = `Personalized for ${userProfile.name}`;
+            } else {
+                subtitle.textContent = 'Tap ⚙️ to customize';
+            }
+            generateTomorrowPlan();
+        }
+
+        function setSuggestion(name, calories) {
+            document.getElementById('mealName').value = name;
+            document.getElementById('mealCalories').value = calories;
+        }
+
+        function saveMeal() {
+            const name = document.getElementById('mealName').value.trim();
+            const calories = parseInt(document.getElementById('mealCalories').value);
+
+            if (!name || !calories) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const dateKey = getDateKey();
+            if (!meals[dateKey]) {
+                meals[dateKey] = { breakfast: [], lunch: [], dinner: [], snacks: [] };
+            }
+
+            if (editingMealId !== null) {
+                meals[dateKey][currentCategory][editingMealId] = { name, calories };
+            } else {
+                meals[dateKey][currentCategory].push({ name, calories });
+            }
+
+            saveData();
+            renderMeals();
+            updateStats();
+            closeModal();
+        }
+
+        function editMeal(category, index) {
+            const dateKey = getDateKey();
+            const meal = meals[dateKey][category][index];
+            
+            currentCategory = category;
+            editingMealId = index;
+            
+            document.getElementById('modalTitle').textContent = `Edit ${category.charAt(0).toUpperCase() + category.slice(1)} Meal`;
+            document.getElementById('mealName').value = meal.name;
+            document.getElementById('mealCalories').value = meal.calories;
+            document.getElementById('mealModal').style.display = 'block';
+        }
+
+        function deleteMeal(category, index) {
+            const dateKey = getDateKey();
+            meals[dateKey][category].splice(index, 1);
+            saveData();
+            renderMeals();
+            updateStats();
+            updateWeeklySummary();
+        }
+
+        function renderMeals() {
+            const dateKey = getDateKey();
+            const categories = ['breakfast', 'lunch', 'dinner', 'snacks'];
+            const goal = parseInt(document.getElementById('calorieGoal').value) || 2000;
+
+            // Calculate targets for each meal
+            const targets = {
+                breakfast: Math.round(goal * 0.27),
+                lunch: Math.round(goal * 0.33),
+                dinner: Math.round(goal * 0.27),
+                snacks: Math.round(goal * 0.13)
+            };
+
+            categories.forEach(category => {
+                const list = document.getElementById(`${category}-list`);
+                const categoryMeals = meals[dateKey]?.[category] || [];
+                const consumed = categoryMeals.reduce((sum, meal) => sum + meal.calories, 0);
+                const target = targets[category];
+                const remaining = target - consumed;
+                const percentage = Math.min((consumed / target) * 100, 100);
+
+                // Update target display
+                document.getElementById(`${category}-target`).textContent = `${target} cal target`;
+
+                // Update consumed/remaining
+                document.getElementById(`${category}-consumed`).textContent = `${consumed} cal consumed`;
+                document.getElementById(`${category}-remaining`).textContent = 
+                    remaining > 0 ? `${remaining} cal remaining` : `${Math.abs(remaining)} cal over`;
+
+                // Update progress bar
+                const progressBar = document.getElementById(`${category}-progress`);
+                progressBar.style.width = percentage + '%';
+                progressBar.className = 'meal-progress-fill';
+                if (consumed > target) {
+                    progressBar.classList.add('over');
+                } else if (percentage >= 85) {
+                    progressBar.classList.add('near');
+                }
+
+                // Render meal list
+                if (categoryMeals.length === 0) {
+                    list.innerHTML = '<div class="empty-state">No meals added yet</div>';
+                } else {
+                    list.innerHTML = categoryMeals.map((meal, index) => `
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-name">${meal.name}</div>
+                                <div class="meal-calories">${meal.calories} cal</div>
+                            </div>
+                            <div class="meal-actions">
+                                <button class="edit-btn" onclick="editMeal('${category}', ${index})">✏️</button>
+                                <button class="delete-btn" onclick="deleteMeal('${category}', ${index})">🗑️</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            });
+        }
+
+        function updateStats() {
+            const dateKey = getDateKey();
+            const goal = parseInt(document.getElementById('calorieGoal').value) || 2000;
+            
+            let total = 0;
+            const categories = ['breakfast', 'lunch', 'dinner', 'snacks'];
+            
+            categories.forEach(category => {
+                const categoryMeals = meals[dateKey]?.[category] || [];
+                total += categoryMeals.reduce((sum, meal) => sum + meal.calories, 0);
+            });
+
+            const remaining = goal - total;
+            const percentage = Math.min(Math.round((total / goal) * 100), 100);
+
+            document.getElementById('consumedCal').textContent = total;
+            document.getElementById('remainingCal').textContent = remaining;
+            document.getElementById('percentageCal').textContent = percentage + '%';
+
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = percentage + '%';
+            progressFill.textContent = percentage + '%';
+
+            progressFill.className = 'progress-fill';
+            if (percentage >= 100) {
+                progressFill.classList.add('danger');
+            } else if (percentage >= 80) {
+                progressFill.classList.add('warning');
+            }
+
+            saveData();
+        }
+
+        function updateAdvice() {
+            const dateKey = getDateKey();
+            const goal = parseInt(document.getElementById('calorieGoal').value) || 2000;
+            
+            let total = 0;
+            const categories = ['breakfast', 'lunch', 'dinner', 'snacks'];
+            
+            let mealCounts = {breakfast: 0, lunch: 0, dinner: 0, snacks: 0};
+            
+            categories.forEach(category => {
+                const categoryMeals = meals[dateKey]?.[category] || [];
+                total += categoryMeals.reduce((sum, meal) => sum + meal.calories, 0);
+                mealCounts[category] = categoryMeals.length;
+            });
+
+            const remaining = goal - total;
+            const percentage = (total / goal) * 100;
+
+            const adviceCards = [];
+
+            // Calorie-based advice
+            if (percentage > 100) {
+                adviceCards.push({
+                    type: 'warning',
+                    title: '⚠️ Over Your Goal',
+                    text: `You've exceeded your daily goal by ${Math.abs(remaining)} calories. Consider lighter meals tomorrow or add extra activity today.`
+                });
+            } else if (percentage >= 90) {
+                adviceCards.push({
+                    type: 'success',
+                    title: '✅ Almost There!',
+                    text: `You're close to your goal with ${remaining} calories remaining. Great job tracking your meals today!`
+                });
+            } else if (percentage >= 70) {
+                adviceCards.push({
+                    type: 'info',
+                    title: '📊 On Track',
+                    text: `You have ${remaining} calories left for today. You're making good progress toward your daily goal.`
+                });
+            } else if (percentage < 50) {
+                adviceCards.push({
+                    type: 'info',
+                    title: '🍽️ Don\'t Forget to Eat',
+                    text: `You still have ${remaining} calories remaining. Make sure you're eating enough to meet your nutritional needs.`
+                });
+            }
+
+            // Meal distribution advice
+            if (mealCounts.breakfast === 0 && percentage > 20) {
+                adviceCards.push({
+                    type: 'info',
+                    title: '🌅 Breakfast Matters',
+                    text: 'Starting your day with breakfast can boost your metabolism and help maintain steady energy levels.'
+                });
+            }
+
+            if (mealCounts.snacks > 3) {
+                adviceCards.push({
+                    type: 'warning',
+                    title: '🍪 Watch Your Snacks',
+                    text: 'You\'ve logged many snacks today. Try to focus on balanced main meals to maintain steady energy.'
+                });
+            }
+
+            // Hydration reminder
+            const currentHour = new Date().getHours();
+            if (currentHour >= 10 && currentHour <= 15) {
+                adviceCards.push({
+                    type: 'info',
+                    title: '💧 Stay Hydrated',
+                    text: 'Remember to drink water throughout the day. Aim for 8 glasses (2 liters) daily for optimal health.'
+                });
+            }
+
+            // Exercise advice based on profile
+            if (userProfile.goal && userProfile.goal < 0 && percentage > 90) {
+                adviceCards.push({
+                    type: 'success',
+                    title: '💪 Add Movement',
+                    text: 'Since you\'re working on weight loss, consider adding 30 minutes of activity to increase your calorie deficit.'
+                });
+            }
+
+            // Healthy eating tips
+            const randomTips = [
+                {
+                    type: 'success',
+                    title: '🥗 Healthy Tip',
+                    text: 'Include colorful vegetables in your meals. Different colors provide different vitamins and antioxidants.'
+                },
+                {
+                    type: 'success',
+                    title: '🥤 Sugar Watch',
+                    text: 'Reduce sugary drinks and opt for water, tea, or coffee without added sugar for better health.'
+                },
+                {
+                    type: 'success',
+                    title: '🍗 Protein Power',
+                    text: 'Include protein with each meal to help you feel full longer and maintain muscle mass.'
+                },
+                {
+                    type: 'success',
+                    title: '⏰ Meal Timing',
+                    text: 'Try to eat at regular times each day. Consistent meal timing can help regulate your metabolism.'
+                }
+            ];
+
+            // Add one random tip
+            if (adviceCards.length < 3) {
+                const randomTip = randomTips[Math.floor(Math.random() * randomTips.length)];
+                adviceCards.push(randomTip);
+            }
+
+            // Render advice cards
+            const adviceContainer = document.getElementById('adviceCards');
+            adviceContainer.innerHTML = adviceCards.map(card => `
+                <div class="advice-card ${card.type}">
+                    <div class="advice-title">${card.title}</div>
+                    <div class="advice-text">${card.text}</div>
+                </div>
+            `).join('');
+
+            // Update tomorrow's plan
+            generateTomorrowPlan();
+        }
+
+        function updateWeeklySummary() {
+            const today = new Date(currentDate);
+            const categories = ['breakfast', 'lunch', 'dinner', 'snacks'];
+            let weekTotal = 0;
+            let daysTracked = 0;
+            let goalMet = 0;
+
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateKey = date.toISOString().split('T')[0];
+                
+                if (meals[dateKey]) {
+                    let dayTotal = 0;
+                    categories.forEach(category => {
+                        const categoryMeals = meals[dateKey]?.[category] || [];
+                        dayTotal += categoryMeals.reduce((sum, meal) => sum + meal.calories, 0);
+                    });
+                    
+                    if (dayTotal > 0) {
+                        weekTotal += dayTotal;
+                        daysTracked++;
+                        
+                        const goal = parseInt(document.getElementById('calorieGoal').value) || 2000;
+                        if (Math.abs(dayTotal - goal) <= goal * 0.1) {
+                            goalMet++;
+                        }
+                    }
+                }
+            }
+
+            const avgDaily = daysTracked > 0 ? Math.round(weekTotal / daysTracked) : 0;
+            const weeklyGoal = (parseInt(document.getElementById('calorieGoal').value) || 2000) * 7;
+
+            const weeklyStats = document.getElementById('weeklyStats');
+            weeklyStats.innerHTML = `
+                <div class="weekly-stat-card">
+                    <div class="weekly-stat-value">${avgDaily}</div>
+                    <div class="weekly-stat-label">Avg Daily Calories</div>
+                </div>
+                <div class="weekly-stat-card">
+                    <div class="weekly-stat-value">${daysTracked}</div>
+                    <div class="weekly-stat-label">Days Tracked</div>
+                </div>
+                <div class="weekly-stat-card">
+                    <div class="weekly-stat-value">${goalMet}</div>
+                    <div class="weekly-stat-label">Goals Met</div>
+                </div>
+                <div class="weekly-stat-card">
+                    <div class="weekly-stat-value">${Math.round((weekTotal / weeklyGoal) * 100)}%</div>
+                    <div class="weekly-stat-label">Weekly Target</div>
+                </div>
+            `;
+        }
+
+        function updateNutritionInsights() {
+            const goal = parseInt(document.getElementById('calorieGoal').value) || 2000;
+            const insights = [];
+
+            // Water intake reminder
+            insights.push({
+                icon: '💧',
+                title: 'Hydration Goal',
+                text: 'Aim for 8 glasses of water daily (2 liters). Proper hydration supports metabolism and reduces hunger.'
+            });
+
+            // Macro distribution
+            const proteinCal = Math.round(goal * 0.25);
+            const carbsCal = Math.round(goal * 0.45);
+            const fatsCal = Math.round(goal * 0.30);
+
+            insights.push({
+                icon: '🥗',
+                title: 'Macro Balance',
+                text: `Target: ${Math.round(proteinCal/4)}g protein, ${Math.round(carbsCal/4)}g carbs, ${Math.round(fatsCal/9)}g fats daily.`
+            });
+
+            // Meal timing
+            insights.push({
+                icon: '⏰',
+                title: 'Optimal Timing',
+                text: 'Eat breakfast within 1 hour of waking. Space meals 3-4 hours apart for stable blood sugar.'
+            });
+
+            // Activity recommendation
+            if (userProfile.activityLevel) {
+                const level = parseFloat(userProfile.activityLevel);
+                if (level < 1.375) {
+                    insights.push({
+                        icon: '🏃',
+                        title: 'Move More',
+                        text: 'Your activity level is low. Adding 30 minutes of daily walking can burn 150-200 extra calories.'
+                    });
+                }
+            }
+
+            const insightsContainer = document.getElementById('nutritionInsights');
+            insightsContainer.innerHTML = insights.map(insight => `
+                <div class="insight-item">
+                    <div class="insight-icon">${insight.icon}</div>
+                    <div class="insight-content">
+                        <div class="insight-title">${insight.title}</div>
+                        <div class="insight-text">${insight.text}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyYesterdayMeals() {
+            const yesterday = new Date(currentDate);
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayKey = yesterday.toISOString().split('T')[0];
+            const todayKey = getDateKey();
+
+            if (!meals[yesterdayKey]) {
+                alert('No meals found for yesterday!');
+                return;
+            }
+
+            if (!meals[todayKey]) {
+                meals[todayKey] = { breakfast: [], lunch: [], dinner: [], snacks: [] };
+            }
+
+            // Copy all meals from yesterday
+            const categories = ['breakfast', 'lunch', 'dinner', 'snacks'];
+            categories.forEach(category => {
+                const yesterdayMeals = meals[yesterdayKey][category] || [];
+                meals[todayKey][category] = [...meals[todayKey][category], ...yesterdayMeals];
+            });
+
+            saveData();
+            renderMeals();
+            updateStats();
+            alert('Yesterday\'s meals copied successfully!');
+        }
+
+        window.onclick = function(event) {
+            const mealModal = document.getElementById('mealModal');
+            const profileModal = document.getElementById('profileModal');
+            if (event.target === mealModal) {
+                closeModal();
+            }
+            if (event.target === profileModal) {
+                closeProfileModal();
+            }
+        }
+
+        // Auto-calculate recommended calories when profile fields change
+        document.addEventListener('DOMContentLoaded', function() {
+            const profileInputs = ['userAge', 'userGender', 'userWeight', 'userHeight', 'activityLevel', 'userGoal'];
+            profileInputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', calculateRecommendedCalories);
+                    element.addEventListener('change', calculateRecommendedCalories);
+                }
+            });
+        });
+
+        initApp();
+    </script>
+</body>
+</html>
